@@ -1,17 +1,24 @@
 import cv2
 
-# Image read
-img = cv2.imread(r"c:\Users\Tanisha Sharma\OneDrive\Pictures\Camera Roll\WIN_20260406_23_19_01_Pro.jpg")
+face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
 
-# Gray convert (Canny ke liye zaroori)
-gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+cap = cv2.VideoCapture(0)
 
-# Canny edge detection
-edges = cv2.Canny(gray, 100, 200)
+while True:
+    ret, frame = cap.read()
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
-# Display
-cv2.imshow("Original", img)
-cv2.imshow("Canny Edges", edges)
+    faces = face_cascade.detectMultiScale(gray, 1.3, 5)
 
-cv2.waitKey(0)
+    for (x, y, w, h) in faces:
+        cv2.rectangle(frame, (x,y), (x+w,y+h), (255,0,0), 2)
+        cv2.putText(frame, "Face Detected", (x,y-10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0,255,0), 2)
+
+    cv2.imshow("Face Detection", frame)
+
+    if cv2.waitKey(1) & 0xFF == 27:
+        break
+
+cap.release()
 cv2.destroyAllWindows()
